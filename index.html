@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>원주율 구하기 - 내접·외접 다각형</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #f4f8ff;
+    --card: #ffffff;
+    --ink: #1f2a44;
+    --muted: #5b6785;
+    --line: #d9e1f2;
+    --green: #22a04b;
+    --red: #e0343a;
+    --blue: #2f7de1;
+    --accent: #6a4cc7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header {
+    padding: 22px 28px 10px;
+  }
+  header h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+  }
+  header p {
+    margin: 0;
+    color: var(--muted);
+  }
+  main {
+    display: grid;
+    grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr);
+    gap: 18px;
+    padding: 14px 28px 28px;
+  }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 2px 8px rgba(31, 42, 68, 0.05);
+  }
+  .card h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+  }
+  #figure {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .legend span::before {
+    content: "";
+    display: inline-block;
+    width: 18px;
+    height: 4px;
+    margin-right: 6px;
+    vertical-align: middle;
+    border-radius: 2px;
+  }
+  .lg-in::before { background: var(--green); }
+  .lg-out::before { background: var(--red); }
+  .lg-circle::before { background: var(--ink); }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .controls label {
+    font-weight: bold;
+  }
+  input[type="range"] {
+    flex: 1;
+    min-width: 160px;
+  }
+  .num {
+    font-size: 22px;
+    font-weight: bold;
+    color: var(--accent);
+    min-width: 88px;
+    text-align: center;
+  }
+  button {
+    font: inherit;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button:hover { background: #f0f4ff; }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  button.primary:hover { background: #5a3db5; }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  .presets button.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .shape-name {
+    font-size: 15px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .formula {
+    background: #f6f3ff;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+  .formula code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 14px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .stat {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px;
+  }
+  .stat .k {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .stat .v {
+    font-size: 19px;
+    font-weight: bold;
+    font-family: Consolas, "Courier New", monospace;
+  }
+  .stat.in .v { color: var(--green); }
+  .stat.out .v { color: var(--red); }
+  .range-box {
+    font-size: 17px;
+    text-align: center;
+    padding: 12px;
+    border-radius: 10px;
+    background: #eefaf2;
+    margin-bottom: 8px;
+    font-family: Consolas, "Courier New", monospace;
+  }
+  .verdict {
+    font-size: 15px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: #fff8e6;
+    border: 1px solid #f3dca2;
+  }
+  .verdict.ok {
+    background: #eefaf2;
+    border-color: #b9e5c6;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--line);
+    text-align: right;
+    font-family: Consolas, "Courier New", monospace;
+  }
+  th {
+    font-family: "Malgun Gothic", "맑은 고딕", sans-serif;
+    color: var(--muted);
+    font-weight: normal;
+    background: #f7f9ff;
+  }
+  td:first-child, th:first-child { text-align: center; }
+  tr.current td { background: #f1ebff; font-weight: bold; }
+  tr { cursor: pointer; }
+  tr:hover td { background: #f7f9ff; }
+  .note {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+  .full { grid-column: 1 / -1; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>원주율 구하기: 원에 내접·외접하는 다각형</h1>
+  <p>변의 수를 늘려 가면 다각형 둘레가 원주에 가까워지고, 원주율 π ≈ 3.14에 점점 가까워집니다.</p>
+</header>
+
+<main>
+  <!-- 왼쪽: 도형 -->
+  <section class="card">
+    <h2>도형</h2>
+    <svg id="figure" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" aria-label="원과 정다각형"></svg>
+    <div class="legend">
+      <span class="lg-in">내접 정다각형 (초록)</span>
+      <span class="lg-out">외접 정다각형 (빨강)</span>
+      <span class="lg-circle">원</span>
+    </div>
+    <p class="note">반지름을 1 cm로 놓았습니다. 지름은 2 cm이고, 원주는 2π cm ≈ 6.28 cm입니다.</p>
+  </section>
+
+  <!-- 오른쪽: 조절 -->
+  <section class="card">
+    <h2>변의 수 정하기</h2>
+
+    <div class="controls">
+      <label for="nSlider">변의 수 n</label>
+      <button id="btnMinus" aria-label="하나 줄이기">−1</button>
+      <input type="range" id="nSlider" min="3" max="360" value="6">
+      <button id="btnPlus" aria-label="하나 늘리기">+1</button>
+      <div class="num" id="nLabel">6</div>
+    </div>
+
+    <div class="presets" id="presets"></div>
+
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
+      <button id="btnAuto" class="primary">자동으로 키우기 ▶</button>
+      <button id="btnStop">멈추기 ■</button>
+      <button id="btnReset">처음으로</button>
+    </div>
+
+    <div class="shape-name" id="shapeName"></div>
+
+    <div class="formula">
+      내접: <code>둘레 = 2 × n × sin(180°/n)</code><br>
+      외접: <code>둘레 = 2 × n × tan(180°/n)</code><br>
+      지름이 2일 때 원주율의 범위: <code>n·sin(180°/n) &lt; π &lt; n·tan(180°/n)</code>
+    </div>
+
+    <div class="stats">
+      <div class="stat in">
+        <div class="k">내접 정n각형 둘레 (π 하한)</div>
+        <div class="v" id="lowerVal"></div>
+      </div>
+      <div class="stat out">
+        <div class="k">외접 정n각형 둘레 (π 상한)</div>
+        <div class="v" id="upperVal"></div>
+      </div>
+      <div class="stat">
+        <div class="k">두 값의 평균 (π 근사값)</div>
+        <div class="v" id="avgVal"></div>
+      </div>
+      <div class="stat">
+        <div class="k">3.14와의 차이</div>
+        <div class="v" id="diffVal"></div>
+      </div>
+    </div>
+
+    <div class="range-box" id="rangeBox"></div>
+    <div class="verdict" id="verdict"></div>
+  </section>
+
+  <!-- 아래: 표 -->
+  <section class="card full">
+    <h2>변의 수에 따른 변화표</h2>
+    <p class="note" style="margin-top:0">행을 누르면 그 변의 수로 이동합니다. 현재 n은 보라색으로 표시됩니다.</p>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>n (변의 수)</th>
+            <th>도형 이름</th>
+            <th>내접 둘레 / 지름</th>
+            <th>외접 둘레 / 지름</th>
+            <th>평균</th>
+            <th>3.14와의 차이</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  const PI_REF = 3.14;
+  const SHAPE_NAMES = {
+    3: "정삼각형", 4: "정사각형", 5: "정오각형", 6: "정육각형",
+    7: "정칠각형", 8: "정팔각형", 9: "정구각형", 10: "정십각형",
+    11: "정십일각형", 12: "정십이각형"
+  };
+  const PRESETS = [6, 8, 10, 12, 16, 24, 48, 96, 360];
+  const TABLE_N = [3, 4, 5, 6, 8, 10, 12, 16, 24, 32, 48, 64, 96, 128, 180, 360];
+
+  const svg = document.getElementById("figure");
+  const slider = document.getElementById("nSlider");
+  const nLabel = document.getElementById("nLabel");
+  const shapeName = document.getElementById("shapeName");
+  const lowerVal = document.getElementById("lowerVal");
+  const upperVal = document.getElementById("upperVal");
+  const avgVal = document.getElementById("avgVal");
+  const diffVal = document.getElementById("diffVal");
+  const rangeBox = document.getElementById("rangeBox");
+  const verdict = document.getElementById("verdict");
+  const tableBody = document.getElementById("tableBody");
+  const presetBox = document.getElementById("presets");
+
+  const CX = 200, CY = 200, R = 150; // 반지름 1cm를 R=150px로 그림
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  // 반지름 1 기준 내접·외접 둘레의 비 (지름 2로 나누면 π 근사값)
+  // 내접: 둘레 = 2n·sin(π/n) (반지름 1), 지름 = 2 → 둘레/지름 = n·sin(π/n)
+  // 외접: 둘레 = 2n·tan(π/n), 지름 = 2 → 둘레/지름 = n·tan(π/n)
+  function lowerRatio(n) { return n * Math.sin(Math.PI / n); }
+  function upperRatio(n) { return n * Math.tan(Math.PI / n); }
+
+  function shapeLabel(n) {
+    if (SHAPE_NAMES[n]) return SHAPE_NAMES[n];
+    return "정 " + n + "각형";
+  }
+
+  function fmt(x, d) {
+    return x.toFixed(d === undefined ? 6 : d);
+  }
+
+  function fmtDiff(x) {
+    const sign = x >= 0 ? "+" : "−";
+    return sign + Math.abs(x).toFixed(5);
+  }
+
+  function polygonPoints(n, radius, offsetRad) {
+    const pts = [];
+    for (let k = 0; k < n; k++) {
+      const a = offsetRad + (2 * Math.PI * k) / n - Math.PI / 2;
+      pts.push((CX + radius * Math.cos(a)).toFixed(2) + "," + (CY + radius * Math.sin(a)).toFixed(2));
+    }
+    return pts.join(" ");
+  }
+
+  function el(tag, attrs) {
+    const e = document.createElementNS(SVG_NS, tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    return e;
+  }
+
+  function drawFigure(n) {
+    svg.innerHTML = "";
+
+    // 외접 정다각형: 변이 원에 접하도록 (apothem = R) → 꼭짓점 거리 = R / cos(π/n)
+    const outerR = R / Math.cos(Math.PI / n);
+    // 외접 정다각형 꼭짓점은 내접 다각형 변의 중점 방향에 오도록 π/n 만큼 회전
+    svg.appendChild(el("polygon", {
+      points: polygonPoints(n, outerR, Math.PI / n),
+      fill: "none", stroke: "#e0343a", "stroke-width": n <= 12 ? 3 : 2
+    }));
+
+    // 원
+    svg.appendChild(el("circle", {
+      cx: CX, cy: CY, r: R, fill: "rgba(47,125,225,0.04)", stroke: "#1f2a44", "stroke-width": 2.5
+    }));
+
+    // 내접 정다각형
+    svg.appendChild(el("polygon", {
+      points: polygonPoints(n, R, 0),
+      fill: "rgba(34,160,75,0.08)", stroke: "#22a04b", "stroke-width": n <= 12 ? 3 : 2
+    }));
+
+    // 반지름 표시 (n이 작을 때만 꼭짓점 점 표시)
+    if (n <= 24) {
+      for (let k = 0; k < n; k++) {
+        const a = (2 * Math.PI * k) / n - Math.PI / 2;
+        svg.appendChild(el("circle", {
+          cx: (CX + R * Math.cos(a)).toFixed(2), cy: (CY + R * Math.sin(a)).toFixed(2), r: 3.5, fill: "#22a04b"
+        }));
+      }
+    }
+
+    // 중심과 반지름 한 개
+    const sx = CX, sy = CY;
+    svg.appendChild(el("line", {
+      x1: sx, y1: sy, x2: CX + R, y2: CY, stroke: "#1f2a44", "stroke-dasharray": "5 4", "stroke-width": 1.5
+    }));
+    svg.appendChild(el("circle", { cx: CX, cy: CY, r: 4, fill: "#1f2a44" }));
+    const t = el("text", { x: CX + R / 2 - 4, y: CY - 8, "font-size": 14, fill: "#1f2a44", "text-anchor": "middle" });
+    t.textContent = "1 cm";
+    svg.appendChild(t);
+  }
+
+  function setN(n) {
+    n = Math.max(3, Math.min(360, Math.round(n)));
+    slider.value = n;
+    nLabel.textContent = n;
+    shapeName.textContent = shapeLabel(n) + " (n = " + n + ")";
+
+    const lo = lowerRatio(n);
+    const hi = upperRatio(n);
+    const avg = (lo + hi) / 2;
+
+    lowerVal.textContent = fmt(lo);
+    upperVal.textContent = fmt(hi);
+    avgVal.textContent = fmt(avg);
+    // 3.14과의 차이는 '평균 − 3.14'
+    diffVal.textContent = fmtDiff(avg - PI_REF);
+
+    rangeBox.textContent = "2 × " + fmt(lo, 4) + " < 원주 < 2 × " + fmt(hi, 4) + "  (π 범위: " + fmt(lo, 4) + " < π < " + fmt(hi, 4) + ")";
+
+    // 3.14 확정 여부: 하한이 3.135 이상, 상한이 3.145 미만이면 소수 둘째 자리까지 3.14
+    const confirmed = lo >= 3.135 && hi < 3.145;
+    if (confirmed) {
+      verdict.className = "verdict ok";
+      verdict.textContent = "✔ 이 범위에서 π는 소수 둘째 자리까지 3.14로 확정됩니다. (하한 " + fmt(lo, 4) + ", 상한 " + fmt(hi, 4) + ")";
+    } else {
+      verdict.className = "verdict";
+      verdict.textContent = "아직 3.14로 확정되지 않았습니다. 변의 수를 더 늘려 보세요.";
+    }
+
+    drawFigure(n);
+    highlightTable(n);
+    highlightPresets(n);
+  }
+
+  function highlightTable(n) {
+    for (const tr of tableBody.querySelectorAll("tr")) {
+      tr.classList.toggle("current", Number(tr.dataset.n) === n);
+    }
+  }
+
+  function highlightPresets(n) {
+    for (const b of presetBox.querySelectorAll("button")) {
+      b.classList.toggle("active", Number(b.dataset.n) === n);
+    }
+  }
+
+  // 표 만들기
+  TABLE_N.forEach(function (n) {
+    const lo = lowerRatio(n), hi = upperRatio(n), avg = (lo + hi) / 2;
+    const tr = document.createElement("tr");
+    tr.dataset.n = n;
+    tr.innerHTML =
+      "<td>" + n + "</td>" +
+      "<td style='font-family:inherit'>" + shapeLabel(n) + "</td>" +
+      "<td>" + fmt(lo, 6) + "</td>" +
+      "<td>" + fmt(hi, 6) + "</td>" +
+      "<td>" + fmt(avg, 6) + "</td>" +
+      "<td>" + fmtDiff(avg - PI_REF) + "</td>";
+    tr.addEventListener("click", function () { stopAuto(); setN(n); });
+    tableBody.appendChild(tr);
+  });
+
+  // 프리셋 버튼
+  PRESETS.forEach(function (n) {
+    const b = document.createElement("button");
+    b.textContent = n + "각형";
+    b.dataset.n = n;
+    b.addEventListener("click", function () { stopAuto(); setN(n); });
+    presetBox.appendChild(b);
+  });
+
+  // 조절 버튼
+  slider.addEventListener("input", function () { stopAuto(); setN(Number(slider.value)); });
+  document.getElementById("btnMinus").addEventListener("click", function () { stopAuto(); setN(Number(slider.value) - 1); });
+  document.getElementById("btnPlus").addEventListener("click", function () { stopAuto(); setN(Number(slider.value) + 1); });
+  document.getElementById("btnReset").addEventListener("click", function () { stopAuto(); setN(6); });
+
+  // 자동 키우기
+  let timer = null;
+  function stopAuto() {
+    if (timer) { clearInterval(timer); timer = null; }
+    document.getElementById("btnAuto").textContent = "자동으로 키우기 ▶";
+  }
+  document.getElementById("btnAuto").addEventListener("click", function () {
+    if (timer) { stopAuto(); return; }
+    document.getElementById("btnAuto").textContent = "자동 진행 중…";
+    timer = setInterval(function () {
+      let next = Number(slider.value) + 1;
+      if (next > 360) { stopAuto(); return; }
+      setN(next);
+    }, 120);
+  });
+  document.getElementById("btnStop").addEventListener("click", stopAuto);
+
+  // 시작
+  setN(6);
+})();
+</script>
+
+</body>
+</html>
