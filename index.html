@@ -423,12 +423,14 @@
 <script>
 (function () {
   // 초등학생 버전: 어려운 용어 없이 "둘레 ÷ 지름"만 보여 줌
+  // 교과서 순서: 바깥 정사각형 + 안쪽 정육각형에서 시작해 변을 늘림
   const KIDS = [
-    { n: 6,  name: "육각형 (변 6개)" },
-    { n: 12, name: "십이각형 (변 12개)" },
-    { n: 24, name: "이십사각형 (변 24개)" },
-    { n: 48, name: "사십팔각형 (변 48개)" },
-    { n: 96, name: "구십육각형 (변 96개)" }
+    { inN: 6,  outN: 4,  label: "교과서 시작", name: "바깥 정사각형 · 안쪽 정육각형" },
+    { inN: 6,  outN: 6,  label: "육각형",      name: "육각형 (변 6개)" },
+    { inN: 12, outN: 12, label: "십이각형",    name: "십이각형 (변 12개)" },
+    { inN: 24, outN: 24, label: "이십사각형",  name: "이십사각형 (변 24개)" },
+    { inN: 48, outN: 48, label: "사십팔각형",  name: "사십팔각형 (변 48개)" },
+    { inN: 96, outN: 96, label: "구십육각형",  name: "구십육각형 (변 96개)" }
   ];
   const SVG_NS = "http://www.w3.org/2000/svg";
   const CX = 200, CY = 200, R = 150;
@@ -457,11 +459,11 @@
     return out.join(" ");
   }
 
-  function draw(n) {
+  function draw(inN, outN) {
     svg.innerHTML = "";
-    svg.appendChild(el("polygon", { points: pts(n, R / Math.cos(Math.PI / n), Math.PI / n), fill: "none", stroke: "#e0343a", "stroke-width": 3 }));
+    svg.appendChild(el("polygon", { points: pts(outN, R / Math.cos(Math.PI / outN), Math.PI / outN), fill: "none", stroke: "#e0343a", "stroke-width": 3 }));
     svg.appendChild(el("circle", { cx: CX, cy: CY, r: R, fill: "none", stroke: "#1f2a44", "stroke-width": 2.5 }));
-    svg.appendChild(el("polygon", { points: pts(n, R, 0), fill: "rgba(34,160,75,0.08)", stroke: "#22a04b", "stroke-width": 3 }));
+    svg.appendChild(el("polygon", { points: pts(inN, R, 0), fill: "rgba(34,160,75,0.08)", stroke: "#22a04b", "stroke-width": 3 }));
     svg.appendChild(el("line", { x1: CX, y1: CY, x2: CX + R, y2: CY, stroke: "#1f2a44", "stroke-dasharray": "5 4", "stroke-width": 1.5 }));
     svg.appendChild(el("circle", { cx: CX, cy: CY, r: 4, fill: "#1f2a44" }));
     const t = el("text", { x: CX + R / 2, y: CY - 8, "font-size": 14, fill: "#1f2a44", "text-anchor": "middle" });
@@ -470,8 +472,9 @@
   }
 
   function show(item) {
-    for (const b of presetBox.querySelectorAll("button")) b.classList.toggle("active", Number(b.dataset.n) === item.n);
-    const lo = inside(item.n), hi = outside(item.n);
+    const idx = KIDS.indexOf(item);
+    for (const b of presetBox.querySelectorAll("button")) b.classList.toggle("active", Number(b.dataset.idx) === idx);
+    const lo = inside(item.inN), hi = outside(item.outN);
     summary.innerHTML = "<b>" + item.name + "</b><br>원 안 도형의 둘레는 지름의 " + lo.toFixed(3) + "배,<br>원 밖 도형의 둘레는 지름의 " + hi.toFixed(3) + "배예요.";
     inVal.textContent = lo.toFixed(3) + " 배";
     outVal.textContent = hi.toFixed(3) + " 배";
@@ -480,13 +483,13 @@
       ? "✔ 이제 원주율은 소수 둘째 자리까지 3.14예요!"
       : "아직 3.14가 확실하지 않아요. 변을 더 늘려 봐요.";
     verdict.className = ok ? "verdict ok" : "verdict";
-    draw(item.n);
+    draw(item.inN, item.outN);
   }
 
-  KIDS.forEach(function (item) {
+  KIDS.forEach(function (item, idx) {
     const b = document.createElement("button");
-    b.textContent = item.name.split(" (")[0];
-    b.dataset.n = item.n;
+    b.textContent = item.label;
+    b.dataset.idx = idx;
     b.addEventListener("click", function () { show(item); });
     presetBox.appendChild(b);
   });
