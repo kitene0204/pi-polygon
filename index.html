@@ -243,9 +243,9 @@
     <div class="controls">
       <label for="nSlider">변의 수 n</label>
       <button id="btnMinus" aria-label="하나 줄이기">−1</button>
-      <input type="range" id="nSlider" min="3" max="360" value="6">
+      <input type="range" id="nSlider" min="3" max="360" value="4">
       <button id="btnPlus" aria-label="하나 늘리기">+1</button>
-      <div class="num" id="nLabel">6</div>
+      <div class="num" id="nLabel">4</div>
     </div>
 
     <div class="presets" id="presets"></div>
@@ -317,7 +317,7 @@
     7: "정칠각형", 8: "정팔각형", 9: "정구각형", 10: "정십각형",
     11: "정십일각형", 12: "정십이각형"
   };
-  const PRESETS = [6, 8, 10, 12, 16, 24, 48, 96, 360];
+  const PRESETS = [4, 6, 8, 10, 12, 16, 24, 48, 96, 360];
   const TABLE_N = [3, 4, 5, 6, 8, 10, 12, 16, 24, 32, 48, 64, 96, 128, 180, 360];
 
   const svg = document.getElementById("figure");
@@ -418,7 +418,8 @@
     n = Math.max(3, Math.min(360, Math.round(n)));
     slider.value = n;
     nLabel.textContent = n;
-    shapeName.textContent = shapeLabel(n) + " (n = " + n + ")";
+    shapeName.textContent = shapeLabel(n) + " (n = " + n + ")" +
+      (n === 4 ? " · 교과서 첫 단계: 외접 정사각형의 둘레 = 지름 × 4" : "");
 
     const lo = lowerRatio(n);
     const hi = upperRatio(n);
@@ -488,7 +489,7 @@
   slider.addEventListener("input", function () { stopAuto(); setN(Number(slider.value)); });
   document.getElementById("btnMinus").addEventListener("click", function () { stopAuto(); setN(Number(slider.value) - 1); });
   document.getElementById("btnPlus").addEventListener("click", function () { stopAuto(); setN(Number(slider.value) + 1); });
-  document.getElementById("btnReset").addEventListener("click", function () { stopAuto(); setN(6); });
+  document.getElementById("btnReset").addEventListener("click", function () { stopAuto(); setN(4); });
 
   // 자동 키우기
   let timer = null;
@@ -507,8 +508,8 @@
   });
   document.getElementById("btnStop").addEventListener("click", stopAuto);
 
-  // 시작
-  setN(6);
+  // 시작: 교과서처럼 원 바깥의 정사각형부터
+  setN(4);
 })();
 </script>
 
